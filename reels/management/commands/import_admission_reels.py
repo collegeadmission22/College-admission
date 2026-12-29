@@ -48,6 +48,42 @@ QUESTIONS = {
 }
 
 
+GUIDE_TEXT = {
+    "btech": (
+        "B.Tech CSE, AI और Data Science में से चुनने के लिए पहले तीनों के semester-wise syllabus साथ रखें। Programming, algorithms, databases और maths के compulsory papers अलग रंग से चिह्नित करें।",
+        "एक ही project तीन तरह से सोचें। College bus के लिए booking app बनाना software development का काम है। पुराने records से भीड़ का अनुमान लगाना machine learning का काम है। Route और समय के हिसाब से खाली सीटें समझना data analysis का काम है। आपको किस हिस्से में सबसे ज़्यादा दिलचस्पी है?",
+        "Campus visit पर final-year projects देखें। Placement team से अपनी branch की job roles और internship में students ने क्या बनाया, इसके उदाहरण माँगें।"),
+    "bca": (
+        "BCA के लिए कॉलेज देखते समय पता करें कि पहले साल में आप खुद कितने programs लिखेंगे। Lab timetable और पिछले batch के projects देखकर दो कॉलेजों की तुलना करें।",
+        "एक छोटा अभ्यास करें। Library की किताबें खोजने, issue करने और लौटाने के लिए एक app की रूपरेखा बनाइए। सोचिए कि एक ही किताब दो छात्रों को issue होने से कैसे रोकेंगे। इससे आपको programming और database दोनों का अंदाज़ा मिलेगा।",
+        "Counselling से पहले अपनी 12वीं की subject list, annual budget और रोज़ आने-जाने का समय लिखें। इससे आप उन programmes पर ध्यान दे सकेंगे जो आपकी पढ़ाई और दिनचर्या के अनुकूल हैं।"),
+    "bba": (
+        "BBA में अपनी रुचि समझने के लिए एक छोटे café का उदाहरण लें। नए ग्राहक कैसे आएँगे, यह Marketing का सवाल है। हर order पर कितनी बचत है, यह Finance का। सामान समय पर कैसे पहुँचेगा, यह Operations का।",
+        "दो कॉलेजों से पिछले semester के live projects के उदाहरण माँगें। जानें कि students ने ग्राहक से बातचीत की, खर्च का अनुमान बनाया या सिर्फ presentation दी।",
+        "Internship की तुलना करते समय काम का प्रकार, अवधि और mentor से मिलने वाले feedback को अलग-अलग लिखें।"),
+    "ba-llb": (
+        "BA LLB चुनने से पहले देखें कि कानून के साथ सामाजिक मुद्दों का अध्ययन आपको कितना पसंद है। किसी स्थानीय समस्या पर नागरिक, प्रशासन और अदालत का दृष्टिकोण अलग-अलग लिखकर देखें।",
+        "College की legal aid clinic से पूछें कि नए students को case summaries लिखने, research करने और वरिष्ठों की निगरानी में काम करने का मौका कब मिलता है।",
+        "Shortlist में हर programme के लिए campus, degree देने वाली university, current recognition और application deadline दर्ज करें।"),
+    "bba-llb": (
+        "BBA LLB में business और law का मेल समझने के लिए एक online store की return policy पढ़ें। उसमें ग्राहक के अधिकार, दुकान की ज़िम्मेदारी और विवाद होने पर प्रक्रिया पहचानें।",
+        "Syllabus में contract law, company law और business papers देखें। फिर पूछें कि इन विषयों पर case studies, negotiation exercises या drafting assignments कैसे कराए जाते हैं।",
+        "Internship brochure पढ़ते समय company के नाम के साथ student का actual role और supervision भी दर्ज करें।"),
+    "llb": (
+        "Graduation के बाद तीन साल का LLB चुनते समय अपनी degree, marks और final result की तारीख से शुरुआत करें। यदि result आना बाकी है तो provisional application की शर्तें पूछें।",
+        "अपने घर से कॉलेज और वहाँ से नज़दीकी court तक का travel time निकालें। Class timetable के साथ रखकर देखें कि practical training के लिए कितना समय बचेगा।",
+        "आवेदन से पहले programme की मान्यता और मौजूदा admission notice जाँचें। Degree के बाद practice के लिए लागू enrolment और Bar Council requirements अलग से जाँचें।"),
+    "llm": (
+        "LLM के लिए शुरुआत उस सवाल से करें जिस पर आप गहराई से काम करना चाहते हैं। उदाहरण के लिए, online खरीदारी में consumer data की सुरक्षा को आप Cyber Law या Commercial Law के दृष्टिकोण से देख सकते हैं।",
+        "हर university से उस session में उपलब्ध electives, class schedule और assessment pattern पूछें। अगर आप नौकरी के साथ पढ़ाई की योजना बना रहे हैं तो attendance policy भी पढ़ें।",
+        "अपने लक्ष्य के हिसाब से एक sample writing task चुनें, जैसे case note, policy brief या research proposal। देखें कि किस programme में उस काम पर नियमित feedback मिलेगा।"),
+    "bdesign": (
+        "B.Design की तैयारी एक छोटी design problem से शुरू करें। जैसे, किसी नए student को campus में classroom खोजने में परेशानी होती है। उसके लिए एक map या sign system बनाकर देखें।",
+        "दो लोगों से बिना समझाए अपना design इस्तेमाल करवाएँ। जहाँ वे रुके या गलत मुड़े, वहाँ बदलाव करें। पहले और बाद के design के साथ अपने निर्णय भी लिखें।",
+        "हर institute के लिए अलग checklist बनाएँ। उसमें entrance या studio test, portfolio format, file size, interview और submission date के लिए जगह रखें। जो बात official notice में स्पष्ट न हो उसे admissions office से confirm करें।")
+}
+
+
 class Command(BaseCommand):
     help = "Import eight reviewed media paths as drafts. Existing records are never overwritten."
 
@@ -75,9 +111,7 @@ class Command(BaseCommand):
             if options["guides_only"]:
                 obj.video_file = obj.poster_file = ""
                 obj.guide_only = True
-                obj.article = QUESTIONS[key][0] + "\n\n" + QUESTIONS[key][1] + "\n\n" + tip + "\n\n" + (
-                    "Shortlist two colleges. Use the latest official fee schedules to compare tuition, compulsory charges, travel and accommodation. Confirm scholarship renewal conditions and refund deadlines in writing.\n\n"
-                    "Check the institution’s 2027 notice for subjects, accepted entrance tests and application dates. Admission and placement are not guaranteed.")
+                obj.article = "\n\n".join(GUIDE_TEXT[key])
             obj.full_clean()
             obj.save()
             normal = lambda s: re.sub("[^a-z0-9]", "", s.lower())
