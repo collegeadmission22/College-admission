@@ -1,0 +1,18 @@
+{% load static %}{% if items %}
+<link rel="stylesheet" href="{% static 'reels/detail_videos.css' %}">
+<section class="ca-related-media" aria-label="Related admission videos">
+  <div class="ca-rm-head">
+    <h2>{{ subject }} · Admission videos</h2>
+    <a href="{% url 'reels:index' %}">All reels</a>
+  </div>
+  <ul>
+    {% for item in items %}<li>
+      <a class="ca-rm-watch" href="{{ item.get_absolute_url }}">
+        <img src="{{ item.poster_url }}" alt="" loading="lazy" decoding="async" width="96" height="96">
+        <span><strong>{{ item.title }}</strong><small>Watch · {{ item.minutes_label }}</small></span>
+      </a>
+      {% if item.article %}<a class="ca-rm-guide" href="{% url 'guides:detail' item.slug %}">Read guide</a>{% endif %}
+    </li>{% endfor %}
+  </ul>
+</section>
+{% endif %}

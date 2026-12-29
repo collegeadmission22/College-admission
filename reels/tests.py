@@ -193,3 +193,44 @@ class ReelIntegrationTests(TestCase):
             self.assertEqual(catalog_url("course_detail",self.course),"/courses/engineering-1/")
             routes.item_path.return_value="//foreign.example/"
             self.assertEqual(catalog_url("course_detail",self.course),reverse("course_detail",args=[self.course.pk]))
+
+    def test_detail_adapter_keeps_popup_and_script_intact(self):
+        from prepare_portal_reels import detail_changes
+        from django.template import Template,Context
+        files = {}
+        prefix="templates/admissions/"
+        standard = "{% include 'admissions/_seo_answers.html' %}"
+        for kind,last in [('course','course_detail_before_cse7_final'),('college','college_detail_standard')]:
+            files[prefix+kind+"_detail.html"]="".join(
+                "{% include 'admissions/"+part+".html' %}" for part in (last,kind+"_standalone",kind+"_popup_shell"))
+            files[prefix+kind+"_standalone.html"]='{% verbatim %}<body><div id="root"></div><script>let x="{{ literal }}"</script></body>{% endverbatim %}'
+            files[prefix+last+".html"]=standard
+        updated=detail_changes(files.__getitem__)
+        self.assertEqual(len(updated),4)
+        for kind,obj in [("course",self.course),("college",self.college)]:
+            page=Template(updated[prefix+kind+"_standalone.html"]).render(Context({kind:obj}))
+            self.assertIn('let x="{{ literal }}"',page)
+            self.assertEqual(page.count('class="ca-related-media"'),1)
+            self.assertIn(self.reel.get_absolute_url(),page)
+            self.assertNotIn("data-open-apply",page)
+            self.assertLess(page.index('id="root"'),page.index('class="ca-related-media"'))
+        self.assertIn("reel_strip 'college' college",updated[prefix+"college_detail_standard.html"])
+        self.assertIn("reel_strip 'course' course",updated[prefix+"course_detail_before_cse7_final.html"])
+
+    def test_mapped_detail_and_selection(self):
+        from django.template import Template,Context
+        course=Course.objects.create(name="Second course",category="Engineering")
+        college=College.objects.create(name="Second college",active=True)
+        for kind,obj in [("course",course),("college",college)]:
+            detail=Template("{% load admission_reels %}{% detail_videos '"+kind+"' obj %}")
+            context=Context({"obj":obj})
+            links=getattr(self.reel,kind+"s")
+            getattr(Reel.objects.get(slug="draft"),kind+"s").add(obj)
+            self.assertFalse(detail.render(context).strip())
+            links.add(obj)
+            markup=detail.render(context)
+            self.assertIn(self.reel.title,markup)
+            self.assertNotIn("Draft video test",markup)
+            self.assertNotIn("<video",markup)
+            strip=Template("{% load admission_reels %}{% reel_strip '"+kind+"' obj %}").render(context)
+            self.assertIn(f'data-{kind}="{obj.pk}"',strip)

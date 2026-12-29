@@ -10,6 +10,44 @@ def once(text, anchor, replacement):
     return text.replace(anchor,replacement,1)
 
 
+def detail_changes(read):
+    """Follow literal detail includes. Change only the standard templates and full-page roots."""
+    import re
+    changes = {}
+    for kind, standard in (("course","course_detail_before_cse7_final.html"),
+                           ("college","college_detail_standard.html")):
+        pending=[kind+"_detail.html"]
+        seen=set()
+        while pending:
+            name=pending.pop()
+            if name in seen or "popup" in name or "bridge" in name:
+                continue
+            seen.add(name)
+            path="templates/admissions/"+name
+            body=read(path)
+            if name==standard:
+                anchor="{% include 'admissions/_seo_answers.html' %}"
+                strip="{% load admission_reels %}{% reel_strip '"+kind+"' "+kind+" %}"
+                changes[path]=once(body,anchor,strip+"\n"+anchor)
+                continue
+            root='<div id="root"></div>'
+            if root not in body:
+                pending.extend(re.findall(r"""{%\s*include\s+['"]admissions/([a-zA-Z0-9][\w.-]*\.html)['"]""",body))
+                continue
+            # Never insert markup inside an embedded bundle, popup or frame.
+            if '<iframe' in body or '</body>' not in body or re.search(r'<body\b',body) is None:
+                raise ValueError("Review nonstandard document: "+name)
+            before=body.split(root)[0]
+            marker=list(re.finditer(r"{%\s*(endverbatim|verbatim)\s*%}",before))
+            tag="{% load admission_reels %}{% detail_videos '"+kind+"' "+kind+" %}"
+            if marker and marker[-1].group(1)=="verbatim":
+                tag="{% endverbatim %}"+tag+"{% verbatim %}"
+            changes[path]=once(body,root,root+tag)
+        if standard not in seen:
+            raise ValueError("Standard layout missing: "+standard)
+    return changes
+
+
 def transform(root):
     changes={}
     def read(key):
@@ -52,6 +90,7 @@ if(opener && opener.dataset && opener.dataset.reelSlug){
 """)
     inc="templates/admissions/_unified_quick_enquiry.html"
     changes[inc]=once(read(inc),"?v=20261029a","?v=20261229-reels")
+    changes.update(detail_changes(read))
     for path,value in changes.items():
         if path.endswith('.py'):
             ast.parse(value)

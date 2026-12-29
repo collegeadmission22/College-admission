@@ -19,7 +19,9 @@ def reel_strip(kind="home", obj=None):
     else:
         items=items.none()
         heading="Admission Reels"
-    return {"strip_reels":items.prefetch_related("courses","colleges")[:10],"heading":heading}
+    return {"selected_course":obj if kind=="course" else None,
+            "selected_college":obj if kind=="college" else None,
+            "strip_reels":items.prefetch_related("courses","colleges")[:10],"heading":heading}
 
 
 @register.simple_tag
@@ -63,3 +65,14 @@ def reel_navigation(context):
     if request is not None:
         request._admission_navigation = state
     return state
+
+
+@register.inclusion_tag("reels/detail_videos.html")
+def detail_videos(kind, obj):
+    """Standalone course and college documents have their own CSS and enquiry controls."""
+    field = {"course": "courses", "college": "colleges"}.get(kind)
+    if not field or not getattr(obj, "pk", None):
+        return {}
+    items = Reel.objects.filter(published=True, **{field:obj}).order_by(
+        "-upload_date", "display_order", "-pk")[:8]
+    return {"items":items, "subject":obj.name}

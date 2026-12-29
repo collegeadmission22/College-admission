@@ -1,6 +1,6 @@
 <article class="ca-reel-card">
   <a class="ca-reel-poster" href="{{ reel.get_absolute_url }}"><img src="{{ reel.poster_url }}" alt="{{ reel.title }}" loading="lazy" decoding="async"><span class="ca-reel-play" aria-hidden="true">▶</span><span class="ca-reel-time">{{ reel.minutes_label }}</span></a>
   <div class="ca-reel-info"><span class="ca-reel-category">{{ reel.category }}</span><a class="ca-reel-title" href="{{ reel.get_absolute_url }}">{{ reel.title }}</a>
-    <button type="button" class="ca-reel-cta" data-open-apply data-lead-source="Website" data-reel-slug="{{ reel.slug }}"{% with c=reel.courses.all.0 %}{% if c %} data-course="{{ c.pk }}"{% endif %}{% endwith %}{% with c=reel.colleges.all.0 %}{% if c %} data-college="{{ c.pk }}"{% endif %}{% endwith %}>Free Counselling</button>
+    <button type="button" class="ca-reel-cta" data-open-apply data-lead-source="Website" data-reel-slug="{{ reel.slug }}"{% if selected_course %} data-course="{{ selected_course.pk }}"{% else %}{% with c=reel.courses.all.0 %}{% if c %} data-course="{{ c.pk }}"{% endif %}{% endwith %}{% endif %}{% if selected_college %} data-college="{{ selected_college.pk }}"{% else %}{% with c=reel.colleges.all.0 %}{% if c %} data-college="{{ c.pk }}"{% endif %}{% endwith %}{% endif %}>Free Counselling</button>
   </div>
 </article>
