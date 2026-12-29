@@ -154,3 +154,42 @@ class ReelIntegrationTests(TestCase):
         data=self.client.get(reverse("guides:sitemap"))
         self.assertContains(data,url)
         self.assertNotContains(data,"/draft/")
+
+    def test_home_order_and_draft_visibility(self):
+        home = self.client.get("/").content.decode()
+        self.assertLess(home.index('id="courses"'), home.index("Latest Admission Reels"))
+        self.assertLess(home.index("Latest Admission Reels"), home.index('id="colleges"'))
+        self.assertIn('href="/reels/">Reels</a>', home)
+        self.assertNotIn('href="/blog/">Blog</a>', home)
+        self.reel.article = "Reviewed guide"
+        self.reel.save()
+        self.assertContains(self.client.get("/"), 'href="/blog/">Blog</a>')
+        self.reel.published = False
+        self.reel.save()
+        hidden = self.client.get("/")
+        self.assertNotContains(hidden, "Latest Admission Reels")
+        self.assertNotContains(hidden, 'href="/reels/">Reels</a>')
+        self.assertNotContains(hidden, 'href="/blog/">Blog</a>')
+
+    def test_unified_attribution(self):
+        from .attribution import record_reel
+        payload={"name":"Test","phone":"9999999911","consent":"on","course":self.course.pk}
+        self.client.post(reverse("quick_apply"),payload)
+        lead=Lead.objects.get(phone=payload["phone"])
+        count=LeadActivity.objects.count()
+        record_reel(lead,{"reel_slug":"draft"})
+        record_reel(lead,{})
+        self.assertEqual(count,LeadActivity.objects.count())
+        record_reel(lead,{"reel_slug":self.reel.slug,"reel_channel":"instagram","reel_intent":"Referral"})
+        self.assertEqual(Lead.objects.count(),1)
+        self.assertTrue(LeadActivity.objects.filter(lead=lead,description__contains="channel: instagram; intent: Business partner").exists())
+
+    def test_catalogue_named_routes(self):
+        from unittest.mock import patch,Mock
+        from .templatetags.admission_reels import catalog_url
+        routes=Mock()
+        routes.item_path.return_value="/courses/engineering-1/"
+        with patch.dict("sys.modules",{"admissions.named_urls":routes}):
+            self.assertEqual(catalog_url("course_detail",self.course),"/courses/engineering-1/")
+            routes.item_path.return_value="//foreign.example/"
+            self.assertEqual(catalog_url("course_detail",self.course),reverse("course_detail",args=[self.course.pk]))

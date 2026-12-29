@@ -1,0 +1,1 @@
+{% load admission_reels %}{% reel_navigation as ca_nav %}{% if ca_nav.videos %}<a href="{% url 'reels:index' %}">Reels</a>{% endif %}{% if ca_nav.guides %}<a href="{% url 'guides:index' %}">Blog</a>{% endif %}

@@ -5,8 +5,8 @@ register=template.Library()
 def reel_strip(kind="home", obj=None):
     items=Reel.objects.filter(published=True)
     if kind=="home":
-        items=items.filter(featured=True)
-        heading="Featured Admission Reels"
+        items=items.filter(featured=True).order_by("-upload_date","display_order","-pk")
+        heading="Latest Admission Reels"
     elif kind=="course" and obj is not None:
         items=items.filter(courses=obj)
         heading=f"{obj.name} Reels"
@@ -26,6 +26,14 @@ def reel_strip(kind="home", obj=None):
 def catalog_url(route, obj):
     from django.urls import NoReverseMatch, reverse
     from django.utils.http import url_has_allowed_host_and_scheme
+    try:
+        from admissions.named_urls import item_path
+    except ImportError:
+        item_path = None
+    if item_path and route in ("course_detail","college_detail"):
+        path = item_path(obj, route.split("_")[0])
+        if path and path.startswith("/") and url_has_allowed_host_and_scheme(path, allowed_hosts=set()):
+            return path
     getter = getattr(obj, "get_absolute_url", None)
     if callable(getter):
         try:
@@ -41,3 +49,17 @@ def catalog_url(route, obj):
             except NoReverseMatch:
                 continue
     return reverse("reels:index")
+
+
+@register.simple_tag(takes_context=True)
+def reel_navigation(context):
+    # Desktop and mobile navigation may render in separate includes.
+    request = context.get("request")
+    if request is not None and hasattr(request, "_admission_navigation"):
+        return request._admission_navigation
+    from django.db.models import Count, Q
+    state = Reel.objects.filter(published=True).aggregate(
+        videos=Count("pk"), guides=Count("pk", filter=~Q(article="")))
+    if request is not None:
+        request._admission_navigation = state
+    return state
