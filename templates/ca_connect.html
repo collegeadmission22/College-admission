@@ -1,0 +1,24 @@
+{% if request.path == '/' or request.resolver_match.namespace == 'guides' or request.resolver_match.namespace == 'reels' or request.path == '/courses/' or request.path == '/colleges/' or request.path == '/contact/' or request.path == '/entrance-2027/' or request.path == '/medical/' or request.path == '/diploma/' or request.path == '/about/' or request.path == '/distance/' %}
+{% if '/staff/' not in request.path %}
+<section id="ca-connect" aria-labelledby="ca-connect-title">
+<style>
+#ca-connect{background:#f6f7fc;color:#1e1b4b;padding:26px 0 30px}
+#ca-connect h2{font-size:clamp(20px,2vw,27px);margin:0 0 6px;color:inherit}
+#ca-connect p{margin:0 0 16px;color:#4a506c;font-size:14px}
+#ca-connect .ca-links{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(215px,100%),1fr))}
+#ca-connect a{display:flex;align-items:center;gap:12px;border:1px solid #dfe1ef;border-radius:12px;background:white;color:#17183e;text-decoration:none;padding:12px;line-height:1.35;font-size:16px;font-weight:700}
+#ca-connect a:is(:hover,:focus-visible){border-color:#3730a3;box-shadow:0 4px 10px #19164410}
+#ca-connect b{display:grid;place-items:center;width:38px;height:38px;flex:none;background:var(--brand);color:white;border-radius:10px;font:700 21px Arial}
+#ca-connect small{display:block;font-size:13px;font-weight:500;color:#454966}
+#ca-connect a:after{content:"↗";margin-left:auto;color:#535879}
+</style>
+<div class="container">
+<h2 id="ca-connect-title">Connect with College Admission</h2>
+<p>अपना प्लेटफ़ॉर्म चुनें और वहाँ जाकर पुष्टि करें।</p>
+<div class="ca-links">
+<a href="https://www.youtube.com/@COLLEGEADMISSION-d4s?sub_confirmation=1" target="_blank" rel="noopener noreferrer"><b style="--brand:#d81b24" aria-hidden="true">▶</b><span>YouTube<small>Subscribe to our channel</small></span></a>
+<a href="https://www.facebook.com/collegeadmissionlink/" target="_blank" rel="noopener noreferrer"><b style="--brand:#145edc" aria-hidden="true">f</b><span>Facebook<small>Follow our page</small></span></a>
+<a href="https://www.linkedin.com/in/michael-morris-055440345/" target="_blank" rel="noopener noreferrer"><b style="--brand:#0a66c2" aria-hidden="true">in</b><span>LinkedIn<small>Connect with Michael Morris</small></span></a>
+<a href="https://collegeadmission2027.blogspot.com/" target="_blank" rel="noopener noreferrer"><b style="--brand:#be4900" aria-hidden="true">B</b><span>Blogger<small>Read admission updates</small></span></a>
+</div></div></section>
+{% endif %}{% endif %}
