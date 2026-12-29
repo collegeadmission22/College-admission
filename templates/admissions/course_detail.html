@@ -1,4 +1,4 @@
-{% extends 'base.html' %}
+{% extends 'base.html' %}{% load admission_reels %}
 {% block title %}{{ course.seo_title|default:course.name }} | College Admission{% endblock %}
 {% block content %}
 <section class="detail-hero"><div class="container detail-layout"><div class="detail-image">{% if course.image %}<img src="{{ course.image.url }}" alt="{{ course.name }}" draggable="false">{% else %}<div class="image-placeholder course-art">{{ course.category|slice:':3'|upper }}</div>{% endif %}</div><div><span class="eyebrow">{{ course.category }} · {{ course.get_level_display }}</span><h1>{{ course.name }}</h1>{% if course.short_description %}<p>{{ course.short_description }}</p>{% endif %}<button class="button detail-apply" data-open-apply data-course="{{ course.pk }}">Apply Now</button></div></div></section>
@@ -9,4 +9,5 @@
 {% if info.gallery.all %}<section><h2>Gallery</h2><div class="additional-gallery">{% for item in info.gallery.all %}<figure><img src="{{ item.image.url }}" alt="{{ item.caption|default:'' }}" draggable="false">{% if item.caption %}<figcaption>{{ item.caption }}</figcaption>{% endif %}</figure>{% endfor %}</div></section>{% endif %}
 {% endif %}{% endwith %}
 <button class="button detail-apply" data-open-apply data-course="{{ course.pk }}">Get Free Counselling</button></main>
+{% reel_strip 'course' course %}
 {% endblock %}

@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}{{ reel.title }} | Admission guide{% endblock %}
+{% block meta_description %}{{ reel.article|truncatechars:155 }}{% endblock %}
+{% block extra_head %}<link rel="canonical" href="{{ canonical }}">{% endblock %}
+{% block content %}<article class="container section ca-reels ca-guide">
+<a href="{% url 'guides:index' %}">← All guides</a>
+<h1>{{ reel.title }}</h1><p><a href="{{ reel.get_absolute_url }}">▶ Watch the reel</a></p>
+{{ reel.article|linebreaks }}
+{% include "reels/answers.html" %}
+<button type="button" class="ca-reel-cta" data-open-apply data-reel-slug="{{ reel.slug }}" data-course="{{ reel.courses.first.pk }}">Free counselling</button>
+</article>{% endblock %}

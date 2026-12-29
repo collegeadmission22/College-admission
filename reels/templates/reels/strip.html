@@ -1,0 +1,8 @@
+{% if strip_reels %}
+<section class="container section ca-reel-strip">
+  <div class="ca-reel-heading"><h2>{{ heading }}</h2><a href="{% url 'reels:index' %}">View all reels</a></div>
+  <div class="ca-reel-row">
+    {% for reel in strip_reels %}{% include "reels/card.html" %}{% endfor %}
+  </div>
+</section>
+{% endif %}

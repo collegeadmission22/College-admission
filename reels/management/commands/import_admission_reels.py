@@ -1,0 +1,84 @@
+"""Create unpublished records only. Curated course text doubles as editable starter copy."""
+from datetime import date
+
+import re
+from django.core.files.storage import default_storage
+from django.core.management.base import BaseCommand, CommandError
+from django.db import transaction
+from admissions.models import Course
+from reels.models import Answer, ChannelPost, Reel
+
+DATA = [
+("btech", "B.Tech CSE", "Engineering", "CSE, AI or data science after Class 12?",
+ "हर ब्रांच में programming, maths और lab work का हिस्सा देखें। जिस क्षेत्र में जाना चाहते हैं, उसके दो projects के उदाहरण कॉलेज से माँगें।",
+ "How should I compare placement packages?", "Compare the same branch and graduating year. Ask for the median package and numbers eligible, participating and placed, not just the largest offer."),
+("bca", "BCA", "Computer Applications", "Build a portfolio while studying BCA",
+ "एक छोटा ऐप बनाकर शुरू करें। उसमें डेटा कैसे सेव होता है और गलत इनपुट को कैसे संभाला, यह समझाना सीखें। कॉलेज की लैब और internship support की तुलना करें।",
+ "Can I apply without Maths?", "Check the university’s current BCA subject list against your Class 12 marksheet. Some programmes require Maths or a listed computer subject."),
+("bba", "BBA", "Management", "Which business specialisation suits you?",
+ "किसी दुकान की मासिक बिक्री का विश्लेषण करें या उसके लिए छोटा प्रचार अभियान बनाकर देखें। इससे analytics और marketing के काम का फर्क समझ आएगा।",
+ "What should I check before choosing a BBA programme?", "Ask when specialisation choices are made, whether all electives run each year, and how internships are assessed."),
+("ba-llb", "BA LLB", "Law", "Study law alongside the social sciences",
+ "पहले साल के विषय देखें और संविधान, समाज और राजनीति से जुड़े दो electives चुनें। Moot court और legal aid clinic में छात्रों की भूमिका के बारे में पूछें।",
+ "How does BA LLB differ from BBA LLB?", "Compare the non-law papers. BA LLB usually includes social sciences, while BBA LLB focuses on business subjects. Check each syllabus."),
+("bba-llb", "BBA LLB", "Law", "Business, contracts and legal careers",
+ "कंपनी के अनुबंध और विवादों में दिलचस्पी है तो business law के साथ accounting और management papers देखें। किसी क्लिनिक में contract drafting का अभ्यास मिलता है या नहीं, यह पूछें।",
+ "Does this degree guarantee corporate law work?", "No. Compare supervised drafting opportunities, internships and recent recruiter roles for this programme."),
+("llb", "LLB", "Law", "Three-year LLB after graduation",
+ "Graduation की marksheet और 2027 का admission notice साथ रखकर eligibility देखें। कॉलेज का समय, attendance और court visits की लागत भी बजट में जोड़ें।",
+ "Is admission possible without an entrance test?", "Check the current selection procedure for the specific university. Do not assume a merit route exists unless the admission notice confirms it."),
+("llm", "LLM", "Law", "Choosing a law specialisation after LLB",
+ "एक शोध प्रश्न लिखें और देखें कि कौन-से faculty members उस विषय पर काम करते हैं। Dissertation, library access और elective choices की तुलना करें।",
+ "Which LLM is best for research?", "Shortlist courses with relevant supervisors, research methods training and a dissertation option. Ask to see recent dissertation topics."),
+("bdesign", "B.Design", "Design", "From sketchbook to design portfolio",
+ "एक प्रोजेक्ट में शुरुआती विचार, दो अलग drafts और अंतिम डिज़ाइन दिखाएँ। फ़ीस के साथ software, printing और materials का खर्च भी पूछें।",
+ "What belongs in a design portfolio?", "Follow the institute’s brief. Show the problem, alternatives you considered, feedback and the finished work. Label your own contribution to group projects.")
+]
+
+
+class Command(BaseCommand):
+    help = "Import eight reviewed media paths as drafts. Existing records are never overwritten."
+
+    def add_arguments(self, parser):
+        parser.add_argument("--upload-date", type=date.fromisoformat, required=True)
+
+    @transaction.atomic
+    def handle(self, *args, **options):
+        for pos, (key, name, category, hook, tip, question, answer) in enumerate(DATA):
+            slug = key + "-2027"
+            if Reel.objects.filter(slug=slug).exists():
+                continue
+            base = "admission_reels/" + slug
+            for ext in [".jpg", ".mp4"]:
+                if not default_storage.exists(base + ext):
+                    raise CommandError("Missing media: " + base + ext)
+            title = f"{name} Admission 2027 | Delhi-NCR"
+            desc = f"{hook} Compare eligibility, fees and practical learning before shortlisting colleges."
+            article = tip + "\n\nFor your shortlist, check the official 2027 admission notice, total fees and deadlines directly with the institution. Admission and placement are not guaranteed."
+            obj = Reel(title=title, slug=slug, description=desc, article=article, category=category,
+                       display_order=pos, video_file=base+".mp4", poster_file=base+".jpg",
+                       upload_date=options['upload_date'], duration_seconds=58 if key=="bba" else 30,
+                       square=key!="bba", featured=True)
+            obj.full_clean()
+            obj.save()
+            normal = lambda s: re.sub("[^a-z0-9]", "", s.lower())
+            matches = [c for c in Course.objects.only("id","name") if normal(c.name)==normal(name)]
+            if len(matches)==1:
+                obj.courses.add(matches[0])
+            else:
+                self.stdout.write("Review course link: " + slug)
+            Answer.objects.create(reel=obj, question=question, answer=answer)
+            Answer.objects.create(reel=obj, question=f"How do I shortlist {name} colleges in Delhi-NCR?",
+                                  answer=tip + " Share your preferred city and budget during free counselling.")
+            tag = "#" + normal(name).upper() + "Admission2027"
+            posts = {
+                "google":f"{title}\n\n{tip}\n\n{question}\n{answer}\n\nUse Learn More for free counselling. {tag} #DelhiNCR",
+                "youtube":f"{title} — {hook}\n\n{tip}\n\nExplore options with College Admission. {tag}",
+                "facebook":f"{hook}\n\n{tip}\n\nShare this {name} guide with a student comparing colleges in Delhi-NCR.",
+                "instagram":f"{name} 2027 • {hook}\n{tip}\nSave this checklist. {tag} #DelhiNCR #CollegeAdmission",
+                "linkedin":f"{question}\n\n{answer}\n\nWhat would you check on a {name} campus visit?",
+                "blogger":f"{name} shortlist checklist\n\n{tip}\n\nRead the full admission guide and watch the video on College Admission.",
+            }
+            for channel, caption in posts.items():
+                ChannelPost.objects.create(reel=obj,channel=channel,caption=caption)
+            self.stdout.write("Draft: " + slug)

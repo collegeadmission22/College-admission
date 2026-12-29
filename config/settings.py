@@ -64,6 +64,7 @@ INSTALLED_APPS = [
 
     # College Admission application
     "admissions",
+    "reels",
 ]
 
 

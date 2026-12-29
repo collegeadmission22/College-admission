@@ -188,12 +188,23 @@ def quick_apply(request):
     if request.method != "POST": return redirect("home")
     form = LeadForm(request.POST)
     consent = request.POST.get("consent") in {"on", "true", "1", "yes"}
-    allowed_sources = {"Website", "AI Chatbot", "WhatsApp Chatbot", "Facebook Messenger", "Instagram Messenger", "Contact Form", "YouTube", "Facebook", "Instagram"}
+    allowed_sources = {"Website", "AI Chatbot", "WhatsApp Chatbot", "Facebook Messenger", "Instagram Messenger", "Contact Form", "YouTube", "Facebook", "Instagram", "Referral"}
     source = request.POST.get("lead_source", "Website")
     if source not in allowed_sources:
         source = "Website"
     if form.is_valid() and consent:
-        _save_public_lead(form, source)
+        slug = request.POST.get("reel_slug", "")[:180]
+        channel = request.POST.get("reel_channel", "").lower()
+        if channel not in {"youtube", "instagram", "facebook", "linkedin", "blogger", "google"}:
+            channel = "website"
+        if slug and source == "Website":
+            source = {"youtube":"YouTube","instagram":"Instagram","facebook":"Facebook","linkedin":"LinkedIn"}.get(channel, source)
+        lead = _save_public_lead(form, source)
+        if slug:
+            from reels.models import Reel
+            reel = Reel.objects.filter(slug=slug, published=True).first()
+            if reel:
+                LeadActivity.objects.create(lead=lead, activity_type="Note", description=f"Website reel: {reel.title} ({reel.slug}); channel: {channel}; intent: {'Business partner' if source == 'Referral' else 'Admission counselling'}.")
         messages.success(request, "Thank you for contacting College Admission! We have received your enquiry. Our counsellor will contact you shortly. No donation or extra charges. Please Call for more information 9429692142, 9911445580, 9911442142.")
     else:
         messages.error(request, "Please enter valid details and accept the contact consent.")

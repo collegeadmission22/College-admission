@@ -14,6 +14,8 @@ urlpatterns = [
 
 
     # College Admission App
+    path("blog/", include("reels.blog_urls")),
+    path("reels/", include("reels.urls")),
     path("", include("admissions.urls")),
 ]
 

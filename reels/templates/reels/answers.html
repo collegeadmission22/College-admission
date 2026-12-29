@@ -1,0 +1,5 @@
+{% for item in reel.answers.all %}
+{% if forloop.first %}<h2>Admission questions</h2>{% endif %}
+<details class="ca-answer"><summary>{{ item.question }}</summary><p>{{ item.answer }}</p>
+{% if item.reference %}<a href="{{ item.reference }}" rel="noopener">Check source ↗</a>{% endif %}</details>
+{% endfor %}

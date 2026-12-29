@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block title %}Admission Reels 2027 | College Admission{% endblock %}
+{% block extra_head %}<link rel="canonical" href="{{ canonical }}">{% endblock %}
+{% block content %}
+<main class="container section ca-reels">
+  <div class="ca-reel-intro"><span class="ca-reel-category">ADMISSION 2027</span><h1>Watch admission reels by course</h1><p>Explore courses, colleges and admission guidance from College Admission.</p><button class="ca-reel-cta" type="button" data-open-apply data-lead-source="Website">Free Counselling</button></div>
+  <form class="ca-reel-filter" method="get" action="{% url 'reels:index' %}">
+  <label>Course category<select name="category"><option value="">All reels</option>{% for val,label in categories %}<option value="{{ val }}"{% if selected_category == val %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+  <label>Search<input type="search" name="q" value="{{ q }}" placeholder="Course, college or reel"></label><button class="ca-reel-cta">Search</button><a href="{% url 'reels:index' %}">Clear</a></form>
+  <div class="ca-reel-grid">{% for reel in reels %}{% include "reels/card.html" %}{% empty %}<p>No published reels found. Check back for the latest admission videos.</p>{% endfor %}</div>
+  {% if page_obj.paginator.num_pages > 1 %}<nav class="ca-reel-nav" aria-label="Reel pages">{% if page_obj.has_previous %}<a href="?category={{ selected_category|urlencode }}&amp;q={{ q|urlencode }}&amp;page={{ page_obj.previous_page_number }}">Previous page</a>{% endif %}<span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>{% if page_obj.has_next %}<a href="?category={{ selected_category|urlencode }}&amp;q={{ q|urlencode }}&amp;page={{ page_obj.next_page_number }}">Next page</a>{% endif %}</nav>{% endif %}
+  {% include "reels/referral.html" %}
+</main>
+{% endblock %}

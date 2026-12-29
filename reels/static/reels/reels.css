@@ -1,0 +1,35 @@
+.ca-reels,.ca-reel-strip{--ca-navy:#1e1b4b;--ca-orange:#ff6b2c}
+.ca-reel-intro{padding:clamp(20px,4vw,42px);background:#f6f5ff;border:1px solid #e6e5f0;border-radius:18px;margin-bottom:22px;color:var(--ca-navy)}
+.ca-reel-intro h1,.ca-reel-watch h1{font-size:clamp(28px,4vw,46px);line-height:1.12;margin:10px 0;color:var(--ca-navy)}
+.ca-reel-heading{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:15px}
+.ca-reel-heading h2{color:var(--ca-navy);margin:0}
+.ca-reel-heading a,.ca-reel-nav a{font-weight:700;color:var(--ca-navy)}
+.ca-reel-row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(180px,22%);gap:15px;overflow-x:auto;scroll-snap-type:x mandatory;padding:3px 2px 14px}
+.ca-reel-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px}
+.ca-reel-card{min-width:0;border:1px solid #e4e5ec;border-radius:14px;overflow:hidden;background:white;scroll-snap-align:start;box-shadow:0 4px 12px #1e1b4b09}
+.ca-reel-poster{display:block;position:relative;aspect-ratio:4/5;background:#151432}
+.ca-reel-poster img{width:100%;height:100%;object-fit:contain;display:block}
+.ca-reel-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#151432b9;color:#fff;border:1px solid #fff9;width:48px;height:48px;display:grid;place-items:center;border-radius:50%;font-size:18px}
+.ca-reel-time{position:absolute;right:8px;bottom:8px;background:#151432dc;color:white;padding:3px 7px;border-radius:5px;font-size:12px}
+.ca-reel-info{display:grid;padding:12px;gap:7px}.ca-reel-category{font-size:12px;color:#a14418;font-weight:800;text-transform:uppercase;letter-spacing:.5px}
+.ca-reel-title{font-size:16px;font-weight:750;color:var(--ca-navy);line-height:1.3}
+.ca-reel-cta,.ca-reel-secondary{display:inline-block;font:inherit;font-weight:700;font-size:14px;border:0;border-radius:8px;padding:10px 15px;background:var(--ca-orange);color:#171432;cursor:pointer;text-align:center}
+.ca-reel-secondary{background:white;border:1px solid #ccc;color:var(--ca-navy)}
+.ca-reel-filter{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;margin:18px 0}
+.ca-reel-filter label{display:grid;gap:5px;font-weight:650}.ca-reel-filter input,.ca-reel-filter select{min-width:180px;border:1px solid #ddd;border-radius:8px;padding:10px;color:#1e1b4b;background:white;font:inherit}
+.ca-reel-watch{display:grid;grid-template-columns:minmax(260px,400px) minmax(0,1fr);gap:30px;align-items:start;margin-top:16px}
+.ca-reel-stage{aspect-ratio:9/16;max-height:650px;background:#11102a;border-radius:14px;overflow:hidden}
+.ca-reel-stage iframe{border:0;width:100%;height:100%;display:block}
+.ca-reel-nav{display:flex;justify-content:space-between;gap:10px;margin-top:10px}
+.ca-reel-nav span{color:#8990a5}.ca-reel-referral{display:flex;align-items:center;justify-content:space-between;gap:20px;background:var(--ca-navy);color:white;border-radius:14px;padding:22px;margin-top:25px}
+.ca-reel-referral h2{font-size:22px;color:white;margin:0 0 5px}.ca-reel-referral p{margin:0;color:#eee}
+.ca-reels :focus-visible,.ca-reel-strip :focus-visible{outline:3px solid #ff975f;outline-offset:3px}
+@media(max-width:700px){.ca-reel-watch{grid-template-columns:1fr;gap:16px}.ca-reel-stage{max-width:400px;margin:auto;max-height:550px}.ca-reel-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.ca-reel-row{grid-auto-columns:minmax(155px,48%)}.ca-reel-referral{display:block}.ca-reel-referral button{margin-top:12px}.ca-reel-info{padding:9px}.ca-reel-filter input,.ca-reel-filter select{min-width:0;width:100%}.ca-reel-filter label{flex:1 1 150px}.ca-reel-cta{white-space:normal}}
+.ca-reel-stage video{width:100%;height:100%;object-fit:contain;display:block}
+.ca-reel-stage.ca-square{aspect-ratio:1;max-width:100%}
+.ca-answer{border-top:1px solid #d3dbea;padding:1rem 0;line-height:1.6}
+.ca-answer summary{font-weight:700;cursor:pointer}
+.ca-reel-chip,.ca-reel-chat{display:inline-block;padding:.55rem .8rem;border-radius:8px;margin:.4rem .3rem .6rem 0;background:#f2f5fc;color:#172650}
+.ca-reel-chat{background:#086843;color:white}
+.ca-guide{max-width:760px;line-height:1.8;padding-bottom:6rem}
+.ca-reels{overflow-wrap:anywhere}
