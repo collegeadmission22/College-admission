@@ -88,3 +88,32 @@ document.addEventListener("DOMContentLoaded",()=>{
     el.addEventListener("click",()=>track(el.closest(".ca-share-row")?"admission_share_click":"whatsapp_click",el.dataset.network||"whatsapp"));
   });
 });
+
+document.addEventListener("DOMContentLoaded",()=>{
+  const page=document.querySelector(".ca-reels");
+  if(!page)return;
+  // Move the existing controls, preserving the portal's event handlers.
+  const help=document.createElement("aside");
+  help.className="ca-help-row";
+  help.setAttribute("aria-label","More counselling options");
+  for(const el of document.querySelectorAll("body > .whatsapp-float,body > .chat-launcher,body > .messenger-leads"))help.append(el);
+  if(help.childElementCount)page.after(help);
+  const video=page.querySelector(".ca-reel-stage video[poster]");
+  if(!video)return;
+  const play=document.createElement("button");
+  play.type="button";
+  play.className="ca-reel-start";
+  play.setAttribute("aria-label","Play "+video.getAttribute("aria-label"));
+  play.style.backgroundImage="url("+JSON.stringify(video.poster)+")";
+  play.innerHTML='<span aria-hidden="true">▶</span>';
+  function reveal(){play.remove();video.controls=true;}
+  play.addEventListener("click",()=>{
+    reveal();
+    video.focus();
+    video.play().catch(()=>{const status=page.querySelector("[data-ca-status]");
+      if(status)status.textContent="Use the video controls to retry playback.";});
+  });
+  video.addEventListener("play",reveal,{once:true});
+  video.controls=false;
+  video.after(play);
+});

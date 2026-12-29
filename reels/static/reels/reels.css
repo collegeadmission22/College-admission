@@ -43,3 +43,22 @@
 .ca-cost output:empty{display:none}
 .ca-reels .ca-share-row{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
 .ca-reels .ca-share-row a{color:#252057;padding:8px 11px;background:#f2f1ff;font-weight:650;border-radius:9px}
+.ca-reel-stage{position:relative}
+.ca-reel-start{position:absolute;top:0;left:0;background:#11102a center/contain no-repeat;border:0;padding:0;width:100%;height:100%;cursor:pointer}
+.ca-reel-start span{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#151432e6;color:white;border:2px solid white;border-radius:50%;font-size:22px;width:54px;line-height:50px}
+.ca-reel-start:focus-visible{outline-offset:-4px}
+.ca-reel-watch>div{min-width:0}
+@media(max-width:900px){
+ .ca-reels.section{padding-top:22px}
+ .ca-reels .ca-reel-filter{gap:12px}
+ .ca-reels .ca-reel-filter label{min-width:0}
+ .ca-reels .ca-reel-info{grid-template-columns:minmax(0,1fr)}
+ .ca-reels .ca-reel-cta{padding:11px 9px;min-height:44px}
+ .ca-help-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;padding:16px 8px;background:#f7f7ff}
+ .ca-help-row .whatsapp-float,.ca-help-row .chat-launcher,.ca-help-row .messenger-leads{position:static;box-shadow:none;z-index:auto;flex-direction:row;flex-wrap:wrap;justify-content:center}
+ .ca-help-row button b{display:inline}
+ .ca-help-row button span{display:none}
+ .ca-help-row button{min-height:44px}
+}
+.ca-reel-stage:not(.ca-square){width:100%;max-width:365px;margin-inline:auto}
+@media(max-width:700px){.ca-reel-stage:not(.ca-square){max-width:309px}}
