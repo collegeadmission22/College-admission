@@ -1,26 +1,50 @@
 {% if request.path == '/' or request.resolver_match.namespace == 'guides' or request.resolver_match.namespace == 'reels' or request.path == '/courses/' or request.path == '/colleges/' or request.path == '/contact/' or request.path == '/entrance-2027/' or request.path == '/medical/' or request.path == '/diploma/' or request.path == '/about/' or request.path == '/distance/' %}
 {% if '/staff/' not in request.path %}
-<section id="ca-connect" aria-labelledby="ca-connect-title">
+<section id="ca-connect" aria-label="Connect with College Admission">
 <style>
-#ca-connect{background:#f6f7fc;color:#1e1b4b;padding:26px 0 30px}
-#ca-connect h2{font-size:clamp(20px,2vw,27px);margin:0 0 6px;color:inherit}
-#ca-connect p{margin:0 0 16px;color:#4a506c;font-size:14px}
-#ca-connect .ca-links{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(215px,100%),1fr))}
-#ca-connect a{display:flex;align-items:center;gap:12px;border:1px solid #dfe1ef;border-radius:12px;background:white;color:#17183e;text-decoration:none;padding:12px;line-height:1.35;font-size:16px;font-weight:700}
-#ca-connect a:is(:hover,:focus-visible){border-color:#3730a3;box-shadow:0 4px 10px #19164410}
-#ca-connect b{display:grid;place-items:center;width:38px;height:38px;flex:none;background:var(--brand);color:white;border-radius:10px;font:700 21px Arial}
-#ca-connect small{display:block;font-size:13px;font-weight:500;color:#454966}
-#ca-connect a:after{content:"↗";margin-left:auto;color:#535879}
+#ca-connect{position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:80;font:15px/1.3 system-ui,sans-serif;color:#1e1b4b}
+#ca-connect *{box-sizing:border-box}
+#ca-connect summary{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;cursor:pointer;list-style:none;background:#1e1b4b;color:white;font-weight:650;font-size:14px;letter-spacing:.04em;width:42px;padding:14px 0;border-radius:0 15px 15px 0;box-shadow:0 5px 18px #11103930}
+#ca-connect summary::-webkit-details-marker{display:none}
+#ca-connect summary span{writing-mode:vertical-rl;transform:rotate(180deg)}
+#ca-connect summary:after{content:"";width:7px;height:7px;background:#ff8a47;border-radius:50%}
+#ca-connect details[open]{width:min(304px,94vw);background:white;border-radius:0 18px 18px 0;box-shadow:0 10px 40px #15133d38}
+#ca-connect details[open] summary{width:100%;flex-direction:row;padding:15px 17px;border-radius:0 18px 0 0;letter-spacing:0;box-shadow:none}
+#ca-connect details[open] summary span{writing-mode:horizontal-tb;transform:none}
+#ca-connect details[open] summary span:after{content:" with us"}
+#ca-connect details[open] summary:after{content:"×";margin-left:auto;background:none;width:auto;height:auto;font:23px/1 Arial}
+#ca-connect .ca-links{padding:7px;overflow-y:auto;max-height:calc(90vh - 56px);max-height:calc(90dvh - 56px);overscroll-behavior:contain}
+#ca-connect a{display:flex;align-items:center;gap:11px;border-radius:11px;color:#17183e;text-decoration:none;padding:9px;line-height:1.35;font-size:15px;font-weight:700}
+#ca-connect a:first-child{background:#edfaf3}
+#ca-connect a:is(:hover,:focus-visible){background:#eef0ff}
+#ca-connect :is(summary,a):focus-visible{outline:3px solid #ff752f;outline-offset:-3px}
+#ca-connect b{display:grid;place-items:center;width:35px;height:35px;flex:none;background:var(--brand);color:white;border-radius:10px;font:700 20px Arial}
+#ca-connect small{display:block;font-size:12px;font-weight:500;color:#545975;overflow-wrap:anywhere}
+#ca-connect a:after{content:"↗";margin-left:auto;color:#565a7a}
+@media(max-width:700px){#ca-connect summary{width:34px;font-size:12px;padding:10px 0}}
+@media print{#ca-connect{display:none}}
 </style>
-<div class="container">
-<h2 id="ca-connect-title">Connect with College Admission</h2>
-<p>अपना प्लेटफ़ॉर्म चुनें और वहाँ जाकर पुष्टि करें।</p>
+<details>
+<summary aria-label="Connect with College Admission"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4m-6.8 7l6.8 4"/></svg><span>Connect</span></summary>
 <div class="ca-links">
+<a href="https://whatsapp.com/channel/0029Vabr8ZP1CYoKcoC5du2x" target="_blank" rel="noopener noreferrer"><b style="--brand:#098858" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8"><path d="M4 17a9.4 9.4 0 1 1 3.2 3L2 22Z"/><circle cx="12" cy="12" r="1.4" fill="white"/><path d="M9 9q-3 3 0 6m6-6q3 3 0 6"/></svg></b><span>WhatsApp Channel<small>Follow for admission updates</small></span></a>
 <a href="https://www.youtube.com/@COLLEGEADMISSION-d4s?sub_confirmation=1" target="_blank" rel="noopener noreferrer"><b style="--brand:#d81b24" aria-hidden="true">▶</b><span>YouTube<small>Subscribe to our channel</small></span></a>
 <a href="https://www.facebook.com/collegeadmissionlink/" target="_blank" rel="noopener noreferrer"><b style="--brand:#145edc" aria-hidden="true">f</b><span>Facebook<small>Follow our page</small></span></a>
 <a href="https://www.linkedin.com/in/michael-morris-055440345/" target="_blank" rel="noopener noreferrer"><b style="--brand:#0a66c2" aria-hidden="true">in</b><span>LinkedIn<small>Connect with Michael Morris</small></span></a>
 <a href="https://collegeadmission2027.blogspot.com/" target="_blank" rel="noopener noreferrer"><b style="--brand:#be4900" aria-hidden="true">B</b><span>Blogger<small>Read admission updates</small></span></a>
 <a href="https://search.google.com/local/writereview?placeid=ChIJYdftrGYbDTkR6igR_HcvAVo" target="_blank" rel="noopener noreferrer"><b style="--brand:#166534" aria-hidden="true">G</b><span>Google Reviews<small>Write a review</small></span></a>
 <a href="https://t.me/CollegeAdmissionlink" target="_blank" rel="noopener noreferrer"><b style="--brand:#087caf" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="white"><path d="M2 11 21 3q1-.4.8 1L18 21q-.2 1-1.3.3L10 16l8-9-10 8-6-2.4Q.5 12 2 11Z"/></svg></b><span>Telegram<small>Open @CollegeAdmissionlink</small></span></a>
-</div></div></section>
+</div></details>
+<script>
+(()=>{
+ const menu=document.querySelector('#ca-connect details');
+ const showLink=()=>{if(location.hash==='#ca-connect') menu.open=true};
+ showLink();
+ window.addEventListener('hashchange',showLink);
+ document.addEventListener('click',e=>{if(menu.open&&!menu.contains(e.target)) menu.open=false});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.open){menu.open=false;menu.querySelector('summary').focus({preventScroll:true})}});
+ menu.querySelector('.ca-links').addEventListener('click',e=>{if(e.target.closest('a'))menu.open=false});
+})();
+</script>
+</section>
 {% endif %}{% endif %}
