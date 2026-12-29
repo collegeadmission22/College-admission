@@ -1,21 +1,13 @@
-from urllib.parse import urlencode
+from .campaigns import campaign_url
 
 from django.contrib import admin
-from django.conf import settings
+
 from .models import Answer, ChannelPost, Reel
 
 
 class AnswerInline(admin.StackedInline):
     model = Answer
     extra = 0
-
-
-def campaign_url(post):
-    if not post.reel_id or not post.channel:
-        return ""
-    origin = getattr(settings, "REELS_SITE_ORIGIN", "https://collegeadmission.co.in")
-    return origin.rstrip("/") + post.reel.get_absolute_url() + "?" + urlencode({
-        "utm_source":post.channel, "utm_medium":"organic_social", "utm_campaign":post.reel.slug})
 
 
 class ChannelInline(admin.StackedInline):

@@ -1,0 +1,11 @@
+<details class="ca-cost"><summary>Compare two colleges · सालाना खर्च</summary>
+<p>Enter annual costs in ₹. Include compulsory charges and travel or hostel costs. Only deduct a confirmed scholarship.</p>
+<form data-ca-cost>
+{% for name in "AB" %}<fieldset><legend>College {{ name }}</legend>
+<label>Fees <input type="number" min="0" max="100000000" name="fees{{ name }}" inputmode="numeric" required></label>
+<label>Other costs <input type="number" min="0" max="100000000" name="other{{ name }}" value="0" required></label>
+<label>Scholarship <input type="number" min="0" max="100000000" name="aid{{ name }}" value="0" required></label>
+</fieldset>{% endfor %}
+<button type="submit" class="ca-reel-cta" disabled>Compare costs</button>
+<output aria-live="polite"></output></form>
+<small>Estimate for one year. Figures stay on this page.</small></details>

@@ -1,4 +1,4 @@
-{% extends "base.html" %}{% block title %}{{ reel.title }} | College Admission{% endblock %}
+{% extends "base.html" %}{% load admission_reels %}{% block title %}{{ reel.title }} | College Admission{% endblock %}
 {% block meta_description %}{{ reel.description }}{% endblock %}
 {% block extra_head %}<link rel="canonical" href="{{ canonical }}"><meta property="og:title" content="{{ reel.title }}"><meta property="og:description" content="{{ reel.description }}"><meta property="og:image" content="{{ poster }}"><meta property="og:url" content="{{ canonical }}"><meta name="twitter:card" content="summary_large_image"><script type="application/ld+json">{{ schema|safe }}</script>{% endblock %}
 {% block content %}
@@ -9,17 +9,19 @@
       {% if reel.video_file %}
       <video controls playsinline preload="none" poster="{{ reel.poster_url }}" aria-label="{{ reel.title }}" src="{{ reel.media_url }}"></video>
       {% else %}<iframe src="{{ reel.embed_url }}?autoplay=1&mute=1&playsinline=1&rel=0" title="{{ reel.title }}" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>{% endif %}</div>
-    <nav aria-label="Reel navigation" class="ca-reel-nav">{% if previous %}<a rel="prev" href="{{ previous.get_absolute_url }}">↑ Previous</a>{% else %}<span>Previous</span>{% endif %}{% if next_reel %}<a rel="next" href="{{ next_reel.get_absolute_url }}">Next ↓</a>{% else %}<span>Next</span>{% endif %}</nav></div>
+    <nav aria-label="Reel navigation" class="ca-reel-nav">{% if previous %}<a rel="prev" href="{{ previous.get_absolute_url }}{{ source_suffix }}">↑ Previous</a>{% else %}<span>Previous</span>{% endif %}{% if next_reel %}<a rel="next" href="{{ next_reel.get_absolute_url }}{{ source_suffix }}">Next ↓</a>{% else %}<span>Next</span>{% endif %}</nav></div>
     <div><span class="ca-reel-category">{{ reel.category }}</span><h1>{{ reel.title }}</h1><p>{{ reel.description }}</p>
     <button type="button" class="ca-reel-cta" data-open-apply data-lead-source="Website" data-reel-slug="{{ reel.slug }}"{% with c=reel.courses.all.0 %}{% if c %} data-course="{{ c.pk }}"{% endif %}{% endwith %}{% with c=reel.colleges.all.0 %}{% if c %} data-college="{{ c.pk }}"{% endif %}{% endwith %}>Free Counselling</button>
     <button type="button" class="ca-reel-secondary" data-ca-share>Share reel</button>
     <p role="status" data-ca-status></p>
     <p><a class="ca-reel-chat" href="https://wa.me/919911442142?text=Free%20counselling%20for%20{{ reel.title|urlencode }}" target="_blank" rel="noopener">WhatsApp · 9911442142</a></p>
-    {% if reel.article %}<p><a href="{% url 'guides:detail' reel.slug %}">Read the admission guide →</a></p>{% endif %}
-    {% for course in reel.courses.all %}<a class="ca-reel-chip" href="{% url 'course_detail' course.pk %}">{{ course.name }}</a>{% endfor %}
-    {% for college in reel.colleges.all %}{% if college.active %}<a class="ca-reel-chip" href="{% url 'college_detail' college.pk %}">{{ college.name }}</a>{% endif %}{% endfor %}
+    {% if reel.article %}<p><a href="{% url 'guides:detail' reel.slug %}{{ source_suffix }}">Read the admission guide →</a></p>{% endif %}
+    {% for course in reel.courses.all %}<a class="ca-reel-chip" href="{% catalog_url 'course_detail' course %}">{{ course.name }}</a>{% endfor %}
+    {% for college in reel.colleges.all %}{% if college.active %}<a class="ca-reel-chip" href="{% catalog_url 'college_detail' college %}">{{ college.name }}</a>{% endif %}{% endfor %}
     {% for post in links %}<a class="ca-reel-chip" href="{{ post.live_url }}" target="_blank" rel="noopener">{{ post.get_channel_display }} ↗</a>{% endfor %}
     {% include "reels/answers.html" %}
+    {% include "reels/cost.html" %}
+    {% include "reels/share.html" %}
     {% if reel.transcript %}<h2>Video transcript</h2>{{ reel.transcript|linebreaks }}{% endif %}
     {% include "reels/referral.html" %}
     </div>

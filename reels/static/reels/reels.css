@@ -33,3 +33,13 @@
 .ca-reel-chat{background:#086843;color:white}
 .ca-guide{max-width:760px;line-height:1.8;padding-bottom:6rem}
 .ca-reels{overflow-wrap:anywhere}
+.ca-cost{margin:20px 0;border-radius:14px;background:#f6f5ff;color:#1e1b4b;padding:16px}
+.ca-cost summary{cursor:pointer;font-weight:750}
+.ca-cost form{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:10px}
+.ca-cost fieldset{border:none;background:white;border-radius:10px;padding:10px;min-width:0;margin:0}
+.ca-cost label,.ca-cost legend{display:block;font-size:14px;font-weight:650}
+.ca-cost input{width:100%;min-width:0;box-sizing:border-box;margin:5px 0 10px;border:1px solid #b4b2d0;font:inherit;padding:8px;border-radius:6px}
+.ca-cost output,.ca-cost button{grid-column:1/-1;font-weight:700}
+.ca-cost output:empty{display:none}
+.ca-reels .ca-share-row{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+.ca-reels .ca-share-row a{color:#252057;padding:8px 11px;background:#f2f1ff;font-weight:650;border-radius:9px}

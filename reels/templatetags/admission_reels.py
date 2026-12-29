@@ -20,3 +20,24 @@ def reel_strip(kind="home", obj=None):
         items=items.none()
         heading="Admission Reels"
     return {"strip_reels":items.prefetch_related("courses","colleges")[:10],"heading":heading}
+
+
+@register.simple_tag
+def catalog_url(route, obj):
+    from django.urls import NoReverseMatch, reverse
+    from django.utils.http import url_has_allowed_host_and_scheme
+    getter = getattr(obj, "get_absolute_url", None)
+    if callable(getter):
+        try:
+            path = getter()
+            if path and path.startswith("/") and url_has_allowed_host_and_scheme(path, allowed_hosts=set()):
+                return path
+        except NoReverseMatch:
+            pass
+    for arg in (getattr(obj, "seo_slug", None), getattr(obj, "slug", None), obj.pk):
+        if arg:
+            try:
+                return reverse(route, args=[arg])
+            except NoReverseMatch:
+                continue
+    return reverse("reels:index")

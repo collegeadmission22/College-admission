@@ -114,3 +114,43 @@ class ReelIntegrationTests(TestCase):
         user=get_user_model().objects.create_superuser(username="editor",email="editor@example.com")
         self.client.force_login(user)
         self.assertContains(self.client.get(reverse("admin:reels_reel_change",args=[self.reel.pk])),"Channel posts")
+
+    def test_studio_permissions(self):
+        from django.contrib.auth import get_user_model
+        url = reverse("reels:studio") + "?export=csv"
+        self.assertEqual(self.client.get(url).status_code,403)
+        self.client.force_login(get_user_model().objects.create_user(username="staff",is_staff=True))
+        self.assertEqual(self.client.get(url).status_code,403)
+
+    def test_studio_export(self):
+        from django.contrib.auth import get_user_model
+        from .models import ChannelPost
+        self.client.force_login(get_user_model().objects.create_superuser(username="ed"))
+        url = reverse("reels:studio")
+        p = ChannelPost.objects.create(reel=self.reel,channel="instagram",caption="=1+1")
+        ChannelPost.objects.create(reel=Reel.objects.get(slug="draft"),channel="google",caption="private copy")
+        r = self.client.get(url)
+        self.assertContains(r,"Link available after publication")
+        self.assertIn("no-store",r["Cache-Control"])
+        csv = self.client.get(url,{"export":"csv","channel":"instagram","stage":"draft"})
+        self.assertContains(csv,"'=1+1")
+        self.assertContains(csv,f"utm_content=post-{p.pk}")
+        self.assertNotContains(csv,"private copy")
+        self.assertNotContains(self.client.get(url,{"export":"csv"}),"/reels/draft/")
+
+    def test_guide_traffic_and_search(self):
+        self.reel.article="How to compare fees </script>"
+        self.reel.save()
+        url=reverse("guides:detail",args=[self.reel.slug])
+        r=self.client.get(url+"?utm_source=instagram&phone=private")
+        self.assertContains(r,'href="/reels/engineering-test/?utm_source=instagram"')
+        self.assertContains(r,'data-ca-cost')
+        self.assertNotContains(r,'phone=private')
+        self.assertContains(self.client.get(self.reel.get_absolute_url()+"?utm_source=google"),url+"?utm_source=google")
+        self.assertNotContains(self.client.get(url+"?utm_source=bad"),"utm_source=bad")
+        schema=json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>',r.content.decode()).group(1))
+        self.assertEqual(schema["@type"],"Article")
+        self.assertEqual(schema["description"],self.reel.article)
+        data=self.client.get(reverse("guides:sitemap"))
+        self.assertContains(data,url)
+        self.assertNotContains(data,"/draft/")

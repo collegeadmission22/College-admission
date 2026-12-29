@@ -1,0 +1,24 @@
+{% extends "admin/base_site.html" %}{% load static %}
+{% block title %}Campaigns | College Admission{% endblock %}
+{% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static 'reels/studio.css' %}">{% endblock %}
+{% block content %}
+<main id="campaigns">
+<header><small>COLLEGE ADMISSION &nbsp; / &nbsp; EDITORIAL</small>
+<h1>Admission campaigns</h1><p>Review each caption before posting. Dates are reminders. Linked posts have a recorded URL.</p></header>
+<form method="get">
+<label>Course<input name="q" type="search" value="{{ q }}" placeholder="BCA, Law…"></label>
+<label>Channel<select name="channel"><option value="">All platforms</option>{% for k,v in channels %}<option value="{{ k }}" {% if channel == k %}selected{% endif %}>{{ v }}</option>{% endfor %}</select></label>
+<label>Status<select name="stage"><option value="">All posts</option>{% for k,n in totals %}<option value="{{ k }}" {% if stage == k %}selected{% endif %}>{{ k|title }} ({{ n }})</option>{% endfor %}</select></label>
+<button>Filter</button><button name="export" value="csv">Export CSV</button></form>
+<p>{{ page.paginator.count }} posts &nbsp; · &nbsp; Page {{ page.number }} of {{ page.paginator.num_pages }}</p>
+<section>{% for p in page %}
+<article><strong>{{ p.get_channel_display }}</strong> · {% if p.live_url %}Link recorded{% elif p.planned_for %}{{ p.planned_for|date:"d M Y, H:i T" }}{% else %}Draft{% endif %}
+<h2>{{ p.reel.title }}</h2>
+<label>Caption<textarea readonly rows="7">{{ p.caption }}</textarea></label>
+{% if p.campaign %}<label>Tracking link<input readonly value="{{ p.campaign }}"></label>{% else %}<p>Website draft · Link available after publication</p>{% endif %}
+<a href="{% url 'admin:reels_channelpost_change' p.pk %}">Review post →</a>
+{% if p.live_url %}<a href="{{ p.live_url }}" rel="noopener noreferrer" target="_blank">View post ↗</a>{% endif %}
+</article>{% empty %}<p>No posts match these filters.</p>{% endfor %}</section>
+<nav>{% if page.has_previous %}<a href="?{{ query }}&amp;page={{ page.previous_page_number }}">← Previous</a>{% endif %}
+{% if page.has_next %}<a href="?{{ query }}&amp;page={{ page.next_page_number }}">Next →</a>{% endif %}</nav>
+</main>{% endblock %}

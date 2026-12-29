@@ -48,12 +48,43 @@ document.addEventListener("DOMContentLoaded",()=>{
     const a=dy<0?next:prev;
     if(a)location.assign(a.href);
   },{passive:true});
+  const cleanLink=document.querySelector('link[rel="canonical"]')?.href||location.origin+location.pathname;
   const share=watch.querySelector("[data-ca-share]"),status=watch.querySelector("[data-ca-status]");
   share?.addEventListener("click",async()=>{
     try{
-      if(navigator.share)await navigator.share({title:document.title,url:location.href});
-      else if(navigator.clipboard){await navigator.clipboard.writeText(location.href);status.textContent="Reel link copied.";}
-      else window.prompt("Copy this reel link",location.href);
-    }catch(e){if(e.name!=="AbortError")window.prompt("Copy this reel link",location.href);}
+      if(navigator.share)await navigator.share({title:document.title,url:cleanLink});
+      else if(navigator.clipboard){await navigator.clipboard.writeText(cleanLink);status.textContent="Reel link copied.";}
+      else window.prompt("Copy this reel link",cleanLink);
+    }catch(e){if(e.name!=="AbortError")window.prompt("Copy this reel link",cleanLink);}
+  });
+});
+
+function annualComparison(a,b) {
+  const money = n => "₹" + n.toLocaleString("en-IN");
+  if(a < 0 || b < 0) return "Check the scholarship amount. It exceeds the listed costs.";
+  return "A: " + money(a) + " · B: " + money(b) + " · " +
+    (a === b ? "Same annual cost" : "College " + (a < b ? "A" : "B") + " costs " + money(Math.abs(a-b)) + " less per year.");
+}
+document.addEventListener("DOMContentLoaded",()=>{
+  const known=["instagram","facebook","youtube","linkedin","blogger","google"];
+  const src=(new URLSearchParams(location.search).get("utm_source")||"").toLowerCase();
+  const channel=known.includes(src)?src:"website";
+  document.querySelectorAll("[data-ca-cost]").forEach(form=>{
+    form.querySelector("button").disabled=false;
+    const out=form.querySelector("output");
+    form.addEventListener("input",()=>{out.value="";});
+    form.addEventListener("submit",e=>{
+      e.preventDefault();
+      const field=k=>form.elements.namedItem(k).valueAsNumber;
+      const total=k=>field("fees"+k)+field("other"+k)-field("aid"+k);
+      out.value=annualComparison(total("A"),total("B"));
+    });
+  });
+  const track=(event,label)=>window.dataLayer?.push({event,channel,label,page:location.pathname});
+  document.querySelectorAll(".ca-reels .ca-answer").forEach(el=>{
+    el.addEventListener("toggle",()=>{if(el.open)track("admission_question",el.querySelector("summary").textContent.slice(0,100));});
+  });
+  document.querySelectorAll(".ca-reels .ca-reel-chat,.ca-share-row a").forEach(el=>{
+    el.addEventListener("click",()=>track(el.closest(".ca-share-row")?"admission_share_click":"whatsapp_click",el.dataset.network||"whatsapp"));
   });
 });

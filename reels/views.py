@@ -6,7 +6,11 @@ from django.db.models import Q
 from django.http import HttpResponse
 from django.shortcuts import render, get_object_or_404
 from django.views.decorators.http import require_safe
-from .models import Reel
+from .models import Reel, ChannelPost
+
+def source_suffix(request):
+    channel = request.GET.get("utm_source","").lower()
+    return "?utm_source=" + channel if channel in ChannelPost.CHANNELS else ""
 
 def available():
     return Reel.objects.filter(published=True)
@@ -41,7 +45,7 @@ def watch(request,slug):
     else:
         schema["embedUrl"] = reel.embed_url
     return render(request,"reels/watch.html",{"reel":reel,
-        "origin":request.GET.get("utm_source","").lower(),
+        "source_suffix":source_suffix(request),
         "links":reel.posts.filter(visible=True).exclude(live_url=""),
         "poster":absolute(reel.poster_url),"previous":previous,"next_reel":next_reel,"schema":safe_json(schema),"canonical":absolute(reel.get_absolute_url())})
 
@@ -67,4 +71,21 @@ def guides(request):
 @require_safe
 def guide(request, slug):
     reel = get_object_or_404(available().exclude(article=""), slug=slug)
-    return render(request, "reels/guide.html", {"reel":reel, "canonical":absolute(request.path)})
+    canonical = absolute(request.path)
+    poster = absolute(reel.poster_url)
+    schema = {"@context":"https://schema.org", "@type":"Article",
+              "headline":reel.title, "image":[poster], "mainEntityOfPage":canonical,
+              "publisher":{"@type":"Organization","name":"College Admission"},
+              "description":reel.article[:155], "url":canonical}
+    return render(request,"reels/guide.html",{"reel":reel,"canonical":canonical,
+                  "poster":poster,"source_suffix":source_suffix(request),"schema":safe_json(schema)})
+
+
+@require_safe
+def article_sitemap(request):
+    from django.urls import reverse
+    ns = "http://www.sitemaps.org/schemas/sitemap/0.9"
+    root = Element("urlset", xmlns=ns)
+    for slug in available().exclude(article="").values_list("slug", flat=True).iterator():
+        SubElement(SubElement(root,"url"),"loc").text = absolute(reverse("guides:detail",args=[slug]))
+    return HttpResponse(tostring(root, encoding="utf-8",xml_declaration=True),content_type="application/xml")

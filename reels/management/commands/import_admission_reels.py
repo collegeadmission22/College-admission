@@ -36,6 +36,18 @@ DATA = [
 ]
 
 
+QUESTIONS = {
+    "btech": ("CSE लें या AI? Placement report में कौन से तीन आँकड़े देखें?", "Branch-wise median, eligible students और placed students एक ही batch के देखें।"),
+    "bca": ("12वीं में Maths नहीं थी। BCA की eligibility कैसे जाँचें?", "अपनी marksheet के subject names को 2027 की university brochure में दिए subject combinations से मिलाएँ।"),
+    "bba": ("BBA में Marketing या Analytics कैसे चुनें?", "एक ही दुकान के लिए पहले campaign लिखें, फिर बिक्री का chart बनाकर देखें। कौन सा काम आपको ज़्यादा पसंद आया?"),
+    "ba-llb": ("BA LLB या BBA LLB में क्या फर्क है?", "दोनों के पहले साल के non-law subjects साथ रखकर social sciences और business papers की तुलना करें।"),
+    "bba-llb": ("Corporate Law में रुचि है। Campus visit पर क्या पूछें?", "पूछें कि students को contracts draft करने और lawyer से feedback लेने का मौका कब मिलता है।"),
+    "llb": ("Graduation के बाद बिना entrance के LLB मिल सकता है?", "हर university का selection process अलग हो सकता है। Merit route तभी मानें जब official notice में साफ़ लिखा हो।"),
+    "llm": ("LLM के लिए सही specialisation कैसे चुनें?", "एक research question चुनें और उस पर काम करने वाले faculty और हाल के dissertation topics की सूची देखें।"),
+    "bdesign": ("B.Design portfolio में सिर्फ final artwork रखें?", "Institute की portfolio guidelines देखें। अनुमति हो तो sketch, feedback और revised design भी दिखाएँ।"),
+}
+
+
 class Command(BaseCommand):
     help = "Import eight reviewed media paths as drafts. Existing records are never overwritten."
 
@@ -70,14 +82,16 @@ class Command(BaseCommand):
             Answer.objects.create(reel=obj, question=question, answer=answer)
             Answer.objects.create(reel=obj, question=f"How do I shortlist {name} colleges in Delhi-NCR?",
                                   answer=tip + " Share your preferred city and budget during free counselling.")
+            local_q, local_a = QUESTIONS[key]
+            Answer.objects.create(reel=obj, question=local_q, answer=local_a)
             tag = "#" + normal(name).upper() + "Admission2027"
             posts = {
                 "google":f"{title}\n\n{tip}\n\n{question}\n{answer}\n\nUse Learn More for free counselling. {tag} #DelhiNCR",
                 "youtube":f"{title} — {hook}\n\n{tip}\n\nExplore options with College Admission. {tag}",
-                "facebook":f"{hook}\n\n{tip}\n\nShare this {name} guide with a student comparing colleges in Delhi-NCR.",
-                "instagram":f"{name} 2027 • {hook}\n{tip}\nSave this checklist. {tag} #DelhiNCR #CollegeAdmission",
+                "facebook":f"{local_q}\n\n{local_a}\n\n{name} Admission 2027 • Delhi-NCR\nFree counselling on WhatsApp: 9911442142. {tag}",
+                "instagram":f"{local_q}\n{local_a}\n{name} 2027 • Save this checklist. {tag} #DelhiNCR #CollegeAdmission",
                 "linkedin":f"{question}\n\n{answer}\n\nWhat would you check on a {name} campus visit?",
-                "blogger":f"{name} shortlist checklist\n\n{tip}\n\nRead the full admission guide and watch the video on College Admission.",
+                "blogger":f"{title} | Shortlist checklist\n\n{local_q}\n{local_a}\n\n{article}\n\n{question}\n{answer}\n\nWatch the course video and compare your annual budget on College Admission.",
             }
             for channel, caption in posts.items():
                 ChannelPost.objects.create(reel=obj,channel=channel,caption=caption)
