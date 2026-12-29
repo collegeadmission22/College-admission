@@ -3,6 +3,7 @@
 {% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static 'reels/studio.css' %}">{% endblock %}
 {% block content %}
 <main id="campaigns">
+{% if perms.reels.change_reel %}<a href="{% url 'reels:media_import' %}">Import 2027 reels</a>{% endif %}
 <header><small>COLLEGE ADMISSION &nbsp; / &nbsp; EDITORIAL</small>
 <h1>Admission campaigns</h1><p>Review each caption before posting. Dates are reminders. Linked posts have a recorded URL.</p></header>
 <form method="get">

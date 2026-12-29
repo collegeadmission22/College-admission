@@ -1,0 +1,40 @@
+{% extends "admin/base_site.html" %}
+{% load l10n %}
+{% block content %}
+<main style="max-width:640px;margin:2rem auto;line-height:1.6">
+<h1>Admission reels · 2027</h1>
+{% if ready %}
+<p>Publish seven 30-second reels with their covers on College Admission.</p>
+<p><strong>B.Tech · BCA · BA LLB · BBA LLB · LLB · LLM · B.Design</strong></p>
+<p>BBA stays on hold for review. No posts will be sent to social networks. Video playback uses your server’s bandwidth and may affect billing.</p>
+<form id="import">{% csrf_token %}
+<label for="pack">Choose the original CollegeAdmission_Reels_2027.zip</label><br>
+<input type="file" id="pack" accept=".zip" required>
+<p><input type="submit" value="Upload and publish 7 reels"></p>
+<progress max="{{ size|unlocalize }}" value="0" style="width:100%"></progress>
+<p role="status" id="status"></p>
+</form>
+<script>
+const form=document.getElementById('import'), msg=document.getElementById('status'), bar=form.querySelector('progress');
+async function send(query,body){
+ const res=await fetch(location.pathname+query,{method:'POST',body,headers:{'X-CSRFToken':form.elements.csrfmiddlewaretoken.value},redirect:'error'});
+ if(!res.ok || !(await res.json()).ok) throw Error('Upload interrupted. Check your login and retry.');
+}
+form.onsubmit=async e=>{
+ e.preventDefault();
+ const file=document.getElementById('pack').files[0], btn=form.querySelector('[type=submit]');
+ btn.disabled=true;
+ try{
+ msg.textContent='Checking file…';
+ if(file.size!==bar.max || Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await file.arrayBuffer())),n=>n.toString(16).padStart(2,'0')).join('')!=='{{ digest }}')throw Error('Select the original ZIP without extracting or editing it.');
+ for(let i=0;i<file.size;i+={{ block|unlocalize }}){
+ const part=file.slice(i,i+{{ block|unlocalize }}); await send('',part);bar.value=i+part.size; msg.textContent=Math.round(bar.position*100)+'% uploaded';
+ }
+ msg.textContent='Verifying and publishing…';await send('?action=publish','');msg.textContent='Published 7 reels. Open Reels below to review.';
+ }catch(err){msg.textContent=err.message;btn.disabled=false;}
+};
+</script>
+{% else %}<p>These guides are already linked or unavailable. Existing videos will be preserved.</p>{% endif %}
+<a href="{% url 'reels:index' %}">Open Reels</a>
+</main>
+{% endblock %}
