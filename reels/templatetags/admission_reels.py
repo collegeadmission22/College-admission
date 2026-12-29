@@ -3,7 +3,7 @@ from reels.models import Reel
 register=template.Library()
 @register.inclusion_tag("reels/strip.html")
 def reel_strip(kind="home", obj=None):
-    items=Reel.objects.filter(published=True)
+    items=Reel.objects.filter(published=True,guide_only=False)
     if kind=="home":
         items=items.filter(featured=True).order_by("-upload_date","display_order","-pk")
         heading="Latest Admission Reels"
@@ -61,7 +61,7 @@ def reel_navigation(context):
         return request._admission_navigation
     from django.db.models import Count, Q
     state = Reel.objects.filter(published=True).aggregate(
-        videos=Count("pk"), guides=Count("pk", filter=~Q(article="")))
+        videos=Count("pk",filter=Q(guide_only=False)), guides=Count("pk", filter=~Q(article="")))
     if request is not None:
         request._admission_navigation = state
     return state
@@ -73,6 +73,6 @@ def detail_videos(kind, obj):
     field = {"course": "courses", "college": "colleges"}.get(kind)
     if not field or not getattr(obj, "pk", None):
         return {}
-    items = Reel.objects.filter(published=True, **{field:obj}).order_by(
+    items = Reel.objects.filter(published=True, guide_only=False, **{field:obj}).order_by(
         "-upload_date", "display_order", "-pk")[:8]
     return {"items":items, "subject":obj.name}

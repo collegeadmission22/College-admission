@@ -1,11 +1,12 @@
-{% extends "base.html" %}
+{% extends "base.html" %}{% load admission_reels %}
 {% block title %}{{ reel.title }} | Admission guide{% endblock %}
 {% block meta_description %}{{ reel.article|truncatechars:155 }}{% endblock %}
-{% block extra_head %}<meta property="og:type" content="article"><meta property="og:title" content="{{ reel.title }} | Admission guide"><meta property="og:description" content="{{ reel.article|truncatechars:155 }}"><meta property="og:image" content="{{ poster }}"><meta property="og:url" content="{{ canonical }}"><script type="application/ld+json">{{ schema|safe }}</script><link rel="canonical" href="{{ canonical }}">{% endblock %}
+{% block extra_head %}<meta property="og:type" content="article"><meta property="og:title" content="{{ reel.title }} | Admission guide"><meta property="og:description" content="{{ reel.article|truncatechars:155 }}">{% if poster %}<meta property="og:image" content="{{ poster }}">{% endif %}<meta property="og:url" content="{{ canonical }}"><script type="application/ld+json">{{ schema|safe }}</script><link rel="canonical" href="{{ canonical }}">{% endblock %}
 {% block content %}<article class="container section ca-reels ca-guide">
 <a href="{% url 'guides:index' %}">← All guides</a>
-<h1>{{ reel.title }}</h1><p><a href="{{ reel.get_absolute_url }}{{ source_suffix }}">▶ Watch the reel</a></p>
+<h1>{{ reel.title }}</h1>{% if not reel.guide_only %}<p><a href="{{ reel.get_absolute_url }}{{ source_suffix }}">▶ Watch the reel</a></p>{% endif %}
 {{ reel.article|linebreaks }}
+{% for c in reel.courses.all %}<a class="ca-reel-chip" href="{% catalog_url 'course_detail' c %}">Explore {{ c.name }} colleges →</a>{% endfor %}
 {% include "reels/answers.html" %}
 <button type="button" class="ca-reel-cta" data-open-apply data-reel-slug="{{ reel.slug }}" data-course="{{ reel.courses.first.pk }}">Free counselling</button>
 <p><a class="ca-reel-chat" href="https://wa.me/919911442142?text={{ reel.title|urlencode:'' }}%20counselling">WhatsApp · 9911442142</a></p>

@@ -2,7 +2,7 @@
 {% block title %}Admission guides | College Admission{% endblock %}
 {% block extra_head %}<link rel="canonical" href="{{ canonical }}">{% endblock %}
 {% block content %}<main class="container section ca-reels">
-<h1>Admission guides</h1><div class="ca-reel-grid">
+<div class="ca-reel-intro"><span class="ca-reel-category">DELHI-NCR · 2027</span><h1>Admission guides</h1><p>कोर्स चुनें, ज़रूरी सवालों के जवाब पाएं और दो कॉलेजों का सालाना खर्च मिलाएँ।</p></div><div class="ca-reel-grid ca-guides">
 {% for item in items %}<article class="ca-reel-card"><div class="ca-reel-info"><span class="ca-reel-category">{{ item.category }}</span>
-<h2><a href="{% url 'guides:detail' item.slug %}">{{ item.title }}</a></h2><p>{{ item.description|truncatewords:25 }}</p>
-<a href="{{ item.get_absolute_url }}">Watch video →</a></div></article>{% empty %}<a href="{% url 'reels:index' %}">Browse admission videos</a>{% endfor %}</div></main>{% endblock %}
+<h2><a href="{% url 'guides:detail' item.slug %}">{{ item.title }}</a></h2><p>{{ item.article|truncatewords:26 }}</p>
+{% if not item.guide_only %}<a href="{{ item.get_absolute_url }}">Watch video →</a>{% else %}<a href="{% url 'guides:detail' item.slug %}">Compare costs →</a>{% endif %}</div></article>{% empty %}<a href="{% url 'reels:index' %}">Browse admission videos</a>{% endfor %}</div></main>{% endblock %}

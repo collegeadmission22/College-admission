@@ -28,7 +28,7 @@ class ChannelAdmin(admin.ModelAdmin):
 
 @admin.register(Reel)
 class ReelAdmin(admin.ModelAdmin):
-    list_display = ("title","category","upload_date","published","featured","display_order")
+    list_display = ("title","category","upload_date","guide_only","published","featured","display_order")
     list_filter = ("category","published","featured")
     search_fields = ("title","youtube_url","courses__name","colleges__name")
     prepopulated_fields = {"slug":("title",)}

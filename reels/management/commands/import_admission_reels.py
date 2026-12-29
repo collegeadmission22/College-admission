@@ -52,6 +52,7 @@ class Command(BaseCommand):
     help = "Import eight reviewed media paths as drafts. Existing records are never overwritten."
 
     def add_arguments(self, parser):
+        parser.add_argument("--guides-only", action="store_true")
         parser.add_argument("--upload-date", type=date.fromisoformat, required=True)
 
     @transaction.atomic
@@ -61,7 +62,7 @@ class Command(BaseCommand):
             if Reel.objects.filter(slug=slug).exists():
                 continue
             base = "admission_reels/" + slug
-            for ext in [".jpg", ".mp4"]:
+            for ext in ([] if options["guides_only"] else [".jpg", ".mp4"]):
                 if not default_storage.exists(base + ext):
                     raise CommandError("Missing media: " + base + ext)
             title = f"{name} Admission 2027 | Delhi-NCR"
@@ -71,6 +72,12 @@ class Command(BaseCommand):
                        display_order=pos, video_file=base+".mp4", poster_file=base+".jpg",
                        upload_date=options['upload_date'], duration_seconds=58 if key=="bba" else 30,
                        square=key!="bba", featured=True)
+            if options["guides_only"]:
+                obj.video_file = obj.poster_file = ""
+                obj.guide_only = True
+                obj.article = QUESTIONS[key][0] + "\n\n" + QUESTIONS[key][1] + "\n\n" + tip + "\n\n" + (
+                    "Shortlist two colleges. Use the latest official fee schedules to compare tuition, compulsory charges, travel and accommodation. Confirm scholarship renewal conditions and refund deadlines in writing.\n\n"
+                    "Check the institution’s 2027 notice for subjects, accepted entrance tests and application dates. Admission and placement are not guaranteed.")
             obj.full_clean()
             obj.save()
             normal = lambda s: re.sub("[^a-z0-9]", "", s.lower())
@@ -94,5 +101,7 @@ class Command(BaseCommand):
                 "blogger":f"{title} | Shortlist checklist\n\n{local_q}\n{local_a}\n\n{article}\n\n{question}\n{answer}\n\nWatch the course video and compare your annual budget on College Admission.",
             }
             for channel, caption in posts.items():
+                if options["guides_only"]:
+                    caption=caption.replace("Watch the course video and compare", "Compare")
                 ChannelPost.objects.create(reel=obj,channel=channel,caption=caption)
             self.stdout.write("Draft: " + slug)

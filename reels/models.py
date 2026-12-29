@@ -53,6 +53,7 @@ class Reel(models.Model):
     thumbnail_url = models.URLField(max_length=500, blank=True, help_text="Optional HTTPS thumbnail. Default: YouTube HQ thumbnail.")
     upload_date = models.DateField(help_text="The video's original upload date.")
     duration_seconds = models.PositiveIntegerField(validators=[MinValueValidator(1),MaxValueValidator(28800)])
+    guide_only = models.BooleanField(default=False, help_text="Show the article without a video until a verified MP4 or YouTube link is ready.")
     published = models.BooleanField(default=False, db_index=True)
     featured = models.BooleanField(default=False, db_index=True)
     display_order = models.PositiveIntegerField(default=0)
@@ -60,7 +61,9 @@ class Reel(models.Model):
         ordering = ["display_order","-upload_date","-pk"]
     def __str__(self): return self.title
     def clean(self):
-        if not self.youtube_url and not self.video_file:
+        if self.guide_only and not self.article.strip():
+            raise ValidationError("A guide needs article text.")
+        if not self.guide_only and not self.youtube_url and not self.video_file:
             raise ValidationError("Choose a YouTube video or a stored MP4.")
         for field, ext in (("video_file", "mp4"), ("poster_file", "jpg|png|webp")):
             value = getattr(self, field)
@@ -72,6 +75,9 @@ class Reel(models.Model):
             raise ValidationError({"upload_date":"Use the actual upload date, not a future date."})
         if self.thumbnail_url and not self.thumbnail_url.startswith("https://"):
             raise ValidationError({"thumbnail_url":"Use an HTTPS thumbnail URL."})
+    @property
+    def campaign_path(self):
+        return reverse("guides:detail", args=[self.slug]) if self.guide_only else self.get_absolute_url()
     @property
     def video_id(self): return youtube_id(self.youtube_url)
     @property

@@ -87,3 +87,22 @@ class PortalRehearsal(TestCase):
                 self.assertContains(course_page,reel.get_absolute_url())
             for path in ['/reels/video-sitemap.xml','/blog/sitemap.xml']:
                 self.assertEqual(len(ElementTree.fromstring(self.client.get(path).content)),8)
+
+    def test_guides_without_media(self):
+        from .campaigns import campaign_url
+        call_command("import_admission_reels","--guides-only","--upload-date",date.today().isoformat(),stdout=StringIO())
+        self.assertEqual(Reel.objects.filter(guide_only=True,published=False).count(),8)
+        Reel.objects.update(published=True)
+        home=self.client.get("/")
+        self.assertNotContains(home,"Latest Admission Reels")
+        self.assertContains(home,'href="/blog/">Blog</a>')
+        self.assertNotContains(home,'href="/reels/">Reels</a>')
+        self.assertEqual(len(ElementTree.fromstring(self.client.get("/reels/video-sitemap.xml").content)),0)
+        self.assertEqual(len(ElementTree.fromstring(self.client.get("/blog/sitemap.xml").content)),8)
+        for obj in Reel.objects.all():
+            self.assertEqual(self.client.get(obj.get_absolute_url()).status_code,404)
+            page=self.client.get(obj.campaign_path)
+            self.assertContains(page, "data-ca-cost")
+            self.assertNotContains(page, "Watch the reel")
+            self.assertNotContains(page, "og:image")
+            self.assertIn(obj.campaign_path,campaign_url(obj.posts.first()))

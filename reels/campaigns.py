@@ -15,7 +15,7 @@ def campaign_url(post):
     if not post.reel_id or not post.channel:
         return ""
     origin = getattr(settings, "REELS_SITE_ORIGIN", "https://collegeadmission.co.in")
-    return origin.rstrip("/") + post.reel.get_absolute_url() + "?" + urlencode({
+    return origin.rstrip("/") + post.reel.campaign_path + "?" + urlencode({
         "utm_source": post.channel, "utm_medium": "organic_social",
         "utm_campaign": post.reel.slug, "utm_content": f"post-{post.pk or 'draft'}"})
 

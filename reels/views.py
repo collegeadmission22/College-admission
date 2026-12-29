@@ -12,8 +12,10 @@ def source_suffix(request):
     channel = request.GET.get("utm_source","").lower()
     return "?utm_source=" + channel if channel in ChannelPost.CHANNELS else ""
 
-def available():
+def public_entries():
     return Reel.objects.filter(published=True)
+def available():
+    return public_entries().filter(guide_only=False)
 def absolute(path):
     if path.startswith("https://"): return path
     return getattr(settings,"REELS_SITE_ORIGIN","https://collegeadmission.co.in").rstrip("/") + path
@@ -65,18 +67,19 @@ def sitemap(request):
 @require_safe
 def guides(request):
     return render(request, "reels/guides.html", {
-        "items":available().exclude(article=""), "canonical":absolute(request.path)})
+        "items":public_entries().exclude(article=""), "canonical":absolute(request.path)})
 
 
 @require_safe
 def guide(request, slug):
-    reel = get_object_or_404(available().exclude(article=""), slug=slug)
+    reel = get_object_or_404(public_entries().exclude(article=""), slug=slug)
     canonical = absolute(request.path)
-    poster = absolute(reel.poster_url)
+    poster = "" if reel.guide_only else absolute(reel.poster_url)
     schema = {"@context":"https://schema.org", "@type":"Article",
-              "headline":reel.title, "image":[poster], "mainEntityOfPage":canonical,
+              "headline":reel.title, "mainEntityOfPage":canonical,
               "publisher":{"@type":"Organization","name":"College Admission"},
               "description":reel.article[:155], "url":canonical}
+    if poster: schema["image"]=[poster]
     return render(request,"reels/guide.html",{"reel":reel,"canonical":canonical,
                   "poster":poster,"source_suffix":source_suffix(request),"schema":safe_json(schema)})
 
@@ -86,6 +89,6 @@ def article_sitemap(request):
     from django.urls import reverse
     ns = "http://www.sitemaps.org/schemas/sitemap/0.9"
     root = Element("urlset", xmlns=ns)
-    for slug in available().exclude(article="").values_list("slug", flat=True).iterator():
+    for slug in public_entries().exclude(article="").values_list("slug", flat=True).iterator():
         SubElement(SubElement(root,"url"),"loc").text = absolute(reverse("guides:detail",args=[slug]))
     return HttpResponse(tostring(root, encoding="utf-8",xml_declaration=True),content_type="application/xml")
