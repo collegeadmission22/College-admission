@@ -20,6 +20,7 @@
     {% for college in reel.colleges.all %}{% if college.active %}<a class="ca-reel-chip" href="{% catalog_url 'college_detail' college %}">{{ college.name }}</a>{% endif %}{% endfor %}
     {% for post in links %}<a class="ca-reel-chip" href="{{ post.live_url }}" target="_blank" rel="noopener">{{ post.get_channel_display }} ↗</a>{% endfor %}
     {% include "reels/answers.html" %}
+{% include "reels/questions.html" %}
     {% include "reels/cost.html" %}
     {% include "reels/share.html" %}
     {% if reel.transcript %}<h2>Video transcript</h2>{{ reel.transcript|linebreaks }}{% endif %}

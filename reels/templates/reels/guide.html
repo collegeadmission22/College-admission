@@ -10,5 +10,6 @@
 {% include "reels/answers.html" %}
 <button type="button" class="ca-reel-cta" data-open-apply data-reel-slug="{{ reel.slug }}" data-course="{{ reel.courses.first.pk }}">Free counselling</button>
 <p><a class="ca-reel-chat" href="https://wa.me/919911442142?text={{ reel.title|urlencode:'' }}%20counselling">WhatsApp · 9911442142</a></p>
+{% include "reels/questions.html" %}
 {% include "reels/cost.html" %}{% include "reels/share.html" %}
 </article>{% endblock %}
